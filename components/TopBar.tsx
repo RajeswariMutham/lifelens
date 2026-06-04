@@ -3,7 +3,7 @@
 export default function TopBar() {
   return (
     <header
-      className="sticky top-0 z-40 border-b"
+      className="ll-topbar sticky top-0 z-40 border-b"
       style={{
         background: "rgba(251,249,244,0.92)",
         backdropFilter: "blur(12px)",
@@ -34,7 +34,7 @@ export default function TopBar() {
 
         {/* Calendar icon */}
         <button
-          className="p-2 rounded-full hover:opacity-70 transition-opacity"
+          className="touch-target flex items-center justify-center p-2 rounded-full hover:opacity-70 transition-opacity"
           style={{ color: "var(--ll-primary)" }}
           aria-label="Open calendar"
         >

@@ -26,11 +26,111 @@
   --ll-on-error-container:     #93000a;
 }
 
+/* ── Reset ───────────────────────────────────────────────────────────────────── */
+
+/* Remove iOS blue tap flash on all elements */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Explicit pointer cursor so tap targets feel right on iOS */
+button,
+a,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+label {
+  cursor: pointer;
+}
+
+/* ── Document-level scroll control ──────────────────────────────────────────── */
+
+html {
+  /* Block horizontal overflow at root — prevents any child from causing scroll */
+  overflow-x: hidden;
+}
+
 body {
   background: var(--ll-background);
   color: var(--ll-on-surface);
   font-family: "Plus Jakarta Sans", Arial, Helvetica, sans-serif;
+
+  /* Prevent horizontal bounce on iOS */
+  overflow-x: hidden;
+
+  /*
+   * Disable overscroll bounce on the body.
+   * This stops the page from rubber-banding when pulled past the top/bottom
+   * in standalone PWA mode. Individual scrollable containers keep their own
+   * overscroll behavior (default = auto).
+   */
+  overscroll-behavior-y: none;
 }
+
+/* ── iOS input zoom prevention ───────────────────────────────────────────────── */
+
+/*
+ * iOS Safari auto-zooms into any input with font-size < 16px.
+ * This base rule sets all inputs to 16px; most component styles then
+ * override with their own explicit sizes which remain unchanged.
+ * Only targets touch devices to avoid affecting desktop layout.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* ── PWA standalone mode — top safe area ────────────────────────────────────── */
+
+/*
+ * In standalone (home-screen) mode, there is no browser chrome.
+ * The status bar (clock, battery, signal — ~44–60 px on notched iPhones)
+ * sits at the top of the viewport. The TopBar header must push down by
+ * env(safe-area-inset-top) so content is not hidden behind the status bar.
+ */
+.ll-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ── Bottom spacing for standalone mode ─────────────────────────────────────── */
+
+/*
+ * Mobile: push <main> content above the fixed bottom nav (~5rem) and
+ * additionally above the iPhone home indicator via env(safe-area-inset-bottom).
+ * Desktop: simple 2rem padding, no nav overlay.
+ */
+.ll-main-padding {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .ll-main-padding {
+    padding-bottom: 2rem;
+  }
+}
+
+/* ── Touch helpers ───────────────────────────────────────────────────────────── */
+
+/* Minimum 44 × 44 px tap area per Apple Human Interface Guidelines */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Momentum-scroll horizontal row (summary cards, metric chips, etc.) */
+.scroll-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar { display: none; }
+
+/* ── Animations ──────────────────────────────────────────────────────────────── */
 
 /* Atmospheric dual-layer shadow tinted with sage green */
 .atmospheric-shadow {
@@ -79,35 +179,3 @@ body {
 .fade-up-2 { animation: fade-up 0.55s ease 0.10s forwards; opacity: 0; }
 .fade-up-3 { animation: fade-up 0.55s ease 0.20s forwards; opacity: 0; }
 .fade-up-4 { animation: fade-up 0.55s ease 0.32s forwards; opacity: 0; }
-
-/* ── iPhone / safe-area support ──────────────────────────────────────────────── */
-
-/*
- * Bottom-nav height (~72px) + safe-area inset for home indicator on notched iPhones.
- * Used by <main> on mobile; desktop overrides to simple 2rem via md:pb-8.
- */
-.ll-main-padding {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 768px) {
-  .ll-main-padding {
-    padding-bottom: 2rem;
-  }
-}
-
-/* Touch-target helper — minimum 44 × 44 px as per Apple HIG */
-.touch-target {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* Horizontal scroll row that shows a subtle fade-right cue on mobile */
-.scroll-row {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.scroll-row::-webkit-scrollbar { display: none; }
