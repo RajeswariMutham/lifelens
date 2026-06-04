@@ -14,6 +14,7 @@ import type {
   ThirtyDaySummaryResponse,
 } from "@/types/review";
 import type { MorningCoachMessage, MorningCoachSettings, SaveMorningCoachSettingsPayload } from "@/types/morningCoach";
+import type { OuraDebugInfo } from "@/types/ouraDebug";
 
 // Server components need an absolute URL; browser requests use the Next.js rewrite proxy.
 // Set NEXT_PUBLIC_API_BASE_URL to override (e.g. for mobile/PWA pointing at a deployed backend).
@@ -324,4 +325,11 @@ export async function saveMorningCoachSettings(
     body: JSON.stringify(payload),
   });
   return handleResponse<MorningCoachSettings>(res);
+}
+
+// ── Oura Debug ─────────────────────────────────────────────────────────────
+
+export async function getOuraDebugInfo(): Promise<OuraDebugInfo> {
+  const res = await fetch(`${BASE_URL}/oura/debug`, { cache: "no-store" });
+  return handleResponse<OuraDebugInfo>(res);
 }
