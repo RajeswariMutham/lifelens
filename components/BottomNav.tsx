@@ -7,35 +7,56 @@ const items = [
   {
     href: "/dashboard",
     label: "Today",
-    icon: (filled: boolean) => (
+    icon: (active: boolean) => (
       <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
-        stroke="currentColor" strokeWidth={filled ? 2.2 : 1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round"
-          d="M3 9.75L12 3l9 6.75V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.75z" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 21V12h6v9" />
-      </svg>
-    ),
-  },
-  {
-    href: "/reflections",
-    label: "Reflect",
-    icon: (filled: boolean) => (
-      <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
-        stroke="currentColor" strokeWidth={filled ? 2.2 : 1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round"
-          d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75
-             m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+        stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <rect x="3" y="4" width="18" height="18" rx="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" />
       </svg>
     ),
   },
   {
     href: "/ask-lifelens",
-    label: "Ask",
-    icon: (filled: boolean) => (
+    label: "Insights",
+    icon: (active: boolean) => (
       <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
-        stroke="currentColor" strokeWidth={filled ? 2.2 : 1.8}>
+        stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
         <path strokeLinecap="round" strokeLinejoin="round"
-          d="M8 9h8M8 13h5M3 20.29V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H7l-4 3.29z" />
+          d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.9V17h8v-2.1A7 7 0 0012 2z" />
+      </svg>
+    ),
+  },
+  {
+    href: "/journey",
+    label: "Journey",
+    icon: (active: boolean) => (
+      <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
+        stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round"
+          d="M12 6.5C10 4.5 6 4 3 5v14c3-1 7-.5 9 2 2-2.5 6-3 9-2V5c-3-1-7-.5-9 1.5z" />
+        <path strokeLinecap="round" d="M12 6.5v15" />
+      </svg>
+    ),
+  },
+  {
+    href: "/food-log",
+    label: "Food",
+    icon: (active: boolean) => (
+      <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
+        stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a9 9 0 11-9 9 9 9 0 019-9zM12 7v5l3 3" />
+        <path strokeLinecap="round" d="M8.5 12.5l2 2 3.5-3.5"/>
+      </svg>
+    ),
+  },
+  {
+    href: "/profile",
+    label: "Profile",
+    icon: (active: boolean) => (
+      <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
+        stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a5 5 0 100 10A5 5 0 0012 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20a8 8 0 0116 0" />
       </svg>
     ),
   },
@@ -46,9 +67,9 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pt-3 pb-8"
+      className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pt-3 pb-8"
       style={{
-        background: "rgba(245,243,238,0.9)",
+        background: "rgba(245,243,238,0.92)",
         backdropFilter: "blur(20px)",
         borderTop: "1px solid var(--ll-outline-variant)",
         borderTopLeftRadius: "20px",
@@ -56,21 +77,24 @@ export default function BottomNav() {
       }}
     >
       {items.map((item) => {
-        const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link
             key={item.href}
             href={item.href}
-            className="flex flex-col items-center justify-center gap-0.5 px-6 py-1.5 transition-all duration-200"
+            className="flex flex-col items-center justify-center gap-1 px-4 py-2 transition-all duration-200"
             style={
               active
                 ? {
-                    background: "var(--ll-primary-container)",
-                    color: "var(--ll-on-primary-container)",
+                    background: "var(--ll-primary)",
+                    color: "var(--ll-on-primary)",
                     borderRadius: "9999px",
+                    minWidth: 80,
                   }
-                : { color: "var(--ll-on-surface-variant)" }
+                : {
+                    color: "var(--ll-on-surface-variant)",
+                    minWidth: 60,
+                  }
             }
           >
             {item.icon(active)}
@@ -79,10 +103,10 @@ export default function BottomNav() {
                 fontFamily: "Plus Jakarta Sans, sans-serif",
                 fontSize: "10px",
                 fontWeight: 600,
-                letterSpacing: "0.07em",
+                letterSpacing: "0.05em",
               }}
             >
-              {item.label.toUpperCase()}
+              {item.label}
             </span>
           </Link>
         );

@@ -10,10 +10,13 @@ import {
   getOuraStatus,
   syncOuraLatest,
   getOuraDailyMetrics,
+  getMorningCoachToday,
+  generateMorningCoach,
 } from "@/lib/api";
 import type { Reflection } from "@/types/reflection";
 import type { DailyIntelligenceRecord } from "@/types/intelligence";
 import type { OuraDailyMetrics, OuraStatusResponse } from "@/types/oura";
+import type { MorningCoachMessage } from "@/types/morningCoach";
 import { localTodayString } from "@/lib/dates";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -206,22 +209,66 @@ function IntelligenceCard({
             </p>
           )}
 
-          {/* Key Insights */}
-          {record.keyInsights.length > 0 && (
+          {/* What this may mean */}
+          {record.whatThisMayMean && (
+            <div className="rounded-2xl px-4 py-3" style={{ background: "var(--ll-surface-container)" }}>
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-secondary)", marginBottom: 6 }}>
+                WHAT THIS MAY MEAN
+              </p>
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 13, color: "var(--ll-on-surface-variant)", lineHeight: 1.65 }}>
+                {record.whatThisMayMean}
+              </p>
+            </div>
+          )}
+
+          {/* Personalized suggestions */}
+          {record.personalizedSuggestions && record.personalizedSuggestions.length > 0 && (
             <div className="space-y-2">
               <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-primary)" }}>
-                KEY INSIGHTS
+                PERSONALIZED SUGGESTIONS
               </p>
-              {record.keyInsights.map((insight, i) => (
+              {record.personalizedSuggestions.map((s, i) => (
                 <div key={i} className="flex items-start gap-2.5">
                   <svg className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--ll-primary)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                   <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 13, color: "var(--ll-on-surface-variant)", lineHeight: 1.6 }}>
-                    {insight}
+                    {s}
                   </p>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Oura connections */}
+          {record.ouraConnections && record.ouraConnections.length > 0 && (
+            <div className="space-y-2">
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-outline)" }}>
+                OURA CONNECTIONS
+              </p>
+              {record.ouraConnections.map((c, i) => (
+                <div key={i} className="flex items-start gap-2">
+                  <svg className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: "var(--ll-outline)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4" />
+                  </svg>
+                  <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 12, color: "var(--ll-on-surface-variant)", lineHeight: 1.6 }}>
+                    {c}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Follow-up question */}
+          {record.followUpQuestion && (
+            <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(102,89,121,0.06)", border: "1px solid rgba(102,89,121,0.15)" }}>
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-secondary)", marginBottom: 5 }}>
+                REFLECT ON THIS
+              </p>
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 13, fontStyle: "italic", color: "var(--ll-on-surface)", lineHeight: 1.65 }}>
+                {record.followUpQuestion}
+              </p>
             </div>
           )}
         </div>
@@ -256,6 +303,231 @@ function MetricTile({ label, value, unit = "" }: { label: string; value: string 
     </div>
   );
 }
+
+// ─── Morning Coach Card ───────────────────────────────────────────────────────
+
+const ENERGY_COLORS: Record<string, string> = {
+  High: "var(--ll-primary)",
+  Medium: "var(--ll-tertiary)",
+  Low: "#e05c5c",
+};
+
+function MorningCoachCard() {
+  const [msg, setMsg] = useState<MorningCoachMessage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getMorningCoachToday()
+      .then(setMsg)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function handleGenerate() {
+    setGenerating(true);
+    setGenError(null);
+    try {
+      setMsg(await generateMorningCoach());
+    } catch (err) {
+      setGenError(err instanceof Error ? err.message : "Could not generate coach message");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  const energyColor = msg?.energyForecast
+    ? (ENERGY_COLORS[msg.energyForecast] ?? "var(--ll-outline)")
+    : "var(--ll-outline)";
+
+  return (
+    <div
+      className="rounded-3xl overflow-hidden"
+      style={{
+        background: "var(--ll-surface-container-lowest)",
+        border: "1px solid var(--ll-outline-variant)",
+        boxShadow: "0 2px 4px rgba(0,0,0,0.04), 0 16px 40px rgba(102,94,76,0.10)",
+      }}
+    >
+      {/* Warm sunrise accent bar */}
+      <div style={{ height: 3, background: "linear-gradient(90deg, rgba(255,179,71,0.5), rgba(102,94,76,0.7), rgba(83,99,70,0.3))" }} />
+
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 pt-5 pb-3">
+        <div className="flex items-center gap-2.5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" stroke="var(--ll-tertiary)" strokeWidth="2" />
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              stroke="var(--ll-tertiary)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <h2 style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, fontSize: 20, color: "var(--ll-on-surface)" }}>
+            Morning Coach
+          </h2>
+        </div>
+        <Link href="/settings/morning-coach"
+          className="flex items-center gap-1 transition-opacity hover:opacity-70"
+          style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 12, color: "var(--ll-outline)", textDecoration: "none" }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          </svg>
+          Settings
+        </Link>
+      </div>
+
+      <div className="px-6 pb-6 space-y-4">
+        {/* Loading */}
+        {loading && (
+          <div className="flex items-center gap-3">
+            <svg className="w-5 h-5 animate-spin shrink-0" style={{ color: "var(--ll-tertiary)" }} fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+            </svg>
+            <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 14, color: "var(--ll-on-surface-variant)" }}>
+              Loading your morning guidance…
+            </p>
+          </div>
+        )}
+
+        {/* Generating */}
+        {generating && (
+          <div className="flex items-center gap-3">
+            <svg className="w-5 h-5 animate-spin shrink-0" style={{ color: "var(--ll-tertiary)" }} fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+            </svg>
+            <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 14, color: "var(--ll-on-surface-variant)" }}>
+              Crafting your morning guidance…
+            </p>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!loading && !msg && !generating && (
+          <div className="space-y-3">
+            <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 14, color: "var(--ll-outline)", lineHeight: 1.65 }}>
+              No morning coach generated yet today. Get personalized guidance based on last night&apos;s sleep and readiness.
+            </p>
+            {genError && (
+              <p style={{ fontSize: 13, color: "var(--ll-error)", fontFamily: "Plus Jakarta Sans, sans-serif" }}>{genError}</p>
+            )}
+            <button
+              type="button"
+              onClick={() => { void handleGenerate(); }}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-sm transition-opacity hover:opacity-80"
+              style={{ background: "var(--ll-tertiary)", color: "#ffffff", fontFamily: "Plus Jakarta Sans, sans-serif" }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              Generate Morning Coach
+            </button>
+          </div>
+        )}
+
+        {/* Coach message */}
+        {!loading && !generating && msg && (
+          <>
+            {/* Energy forecast + score chips */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {msg.energyForecast && (
+                <span
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                  style={{
+                    background: `color-mix(in srgb, ${energyColor} 12%, transparent)`,
+                    color: energyColor,
+                    border: `1px solid color-mix(in srgb, ${energyColor} 25%, transparent)`,
+                    fontFamily: "Plus Jakarta Sans, sans-serif",
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                  {msg.energyForecast} Energy Day
+                </span>
+              )}
+              {msg.sleepScore != null && (
+                <span
+                  className="px-2.5 py-1 rounded-full text-xs font-bold"
+                  style={{ background: "var(--ll-surface-container)", color: "var(--ll-on-surface-variant)", fontFamily: "Plus Jakarta Sans, sans-serif" }}
+                >
+                  Sleep {msg.sleepScore}
+                </span>
+              )}
+              {msg.readinessScore != null && (
+                <span
+                  className="px-2.5 py-1 rounded-full text-xs font-bold"
+                  style={{ background: "var(--ll-surface-container)", color: "var(--ll-on-surface-variant)", fontFamily: "Plus Jakarta Sans, sans-serif" }}
+                >
+                  Readiness {msg.readinessScore}
+                </span>
+              )}
+            </div>
+
+            {/* Message */}
+            {msg.message && (
+              <p style={{
+                fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 14, lineHeight: 1.75,
+                color: "var(--ll-on-surface)", borderLeft: "3px solid var(--ll-tertiary)", paddingLeft: 12,
+              }}>
+                {msg.message}
+              </p>
+            )}
+
+            {/* Recommended focus */}
+            {msg.recommendedFocus && (
+              <div className="rounded-2xl px-4 py-3" style={{ background: "rgba(102,94,76,0.06)" }}>
+                <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-tertiary)", marginBottom: 5 }}>
+                  RECOMMENDED FOCUS
+                </p>
+                <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 13, color: "var(--ll-on-surface)", lineHeight: 1.6 }}>
+                  {msg.recommendedFocus}
+                </p>
+              </div>
+            )}
+
+            {/* Suggested actions */}
+            {msg.suggestedActions && msg.suggestedActions.length > 0 && (
+              <div className="space-y-2">
+                <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-on-surface-variant)" }}>
+                  SUGGESTED ACTIONS
+                </p>
+                {msg.suggestedActions.map((action, i) => (
+                  <div key={i} className="flex items-start gap-2.5">
+                    <svg className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--ll-tertiary)" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 13, color: "var(--ll-on-surface-variant)", lineHeight: 1.6 }}>
+                      {action}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Smart Wake placeholder */}
+            <div style={{ borderTop: "1px solid var(--ll-outline-variant)", paddingTop: 14 }}>
+              <div className="flex items-center gap-2 mb-2">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ll-outline)" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6l4 2" />
+                </svg>
+                <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "var(--ll-outline)" }}>
+                  SMART WAKE · COMING SOON
+                </p>
+              </div>
+              <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 12, color: "var(--ll-outline)", lineHeight: 1.65, fontStyle: "italic" }}>
+                Your best wake-up window based on 30 days of sleep patterns will appear here.
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Oura Health Metrics Section ──────────────────────────────────────────────
 
 function OuraSection({ today }: { today: string }) {
   const [status, setStatus] = useState<OuraStatusResponse | null>(null);
@@ -329,11 +601,18 @@ function OuraSection({ today }: { today: string }) {
               style={{ background: "rgba(83,99,70,0.12)", color: "var(--ll-primary)" }}>
               <span className="w-1.5 h-1.5 rounded-full bg-current" />Connected
             </span>
-            <button type="button" disabled={syncing} onClick={handleSync}
-              className="px-3 py-1 rounded-full text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-40"
-              style={{ background: syncSuccess ? "rgba(83,99,70,0.15)" : "var(--ll-primary)", color: syncSuccess ? "var(--ll-primary)" : "var(--ll-on-primary)", fontFamily: "Plus Jakarta Sans, sans-serif" }}>
-              {syncing ? "Syncing…" : syncSuccess ? "✓ Synced" : "Sync Now"}
-            </button>
+            <div className="flex flex-col items-end gap-0.5">
+              <button type="button" disabled={syncing} onClick={handleSync}
+                className="px-3 py-1 rounded-full text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-40"
+                style={{ background: syncSuccess ? "rgba(83,99,70,0.15)" : "var(--ll-primary)", color: syncSuccess ? "var(--ll-primary)" : "var(--ll-on-primary)", fontFamily: "Plus Jakarta Sans, sans-serif" }}>
+                {syncing ? "Syncing…" : syncSuccess ? "✓ Synced" : "Sync Now"}
+              </button>
+              {(status.lastSyncedAt || metrics?.lastSyncedAt) && (
+                <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 10, color: "var(--ll-outline)" }}>
+                  {formatTimeOnly(status.lastSyncedAt ?? metrics?.lastSyncedAt ?? "")}
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -404,12 +683,6 @@ function OuraSection({ today }: { today: string }) {
                   </div>
                 )}
 
-                {/* Last synced */}
-                {(status.lastSyncedAt || metrics.lastSyncedAt) && (
-                  <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, color: "var(--ll-outline)" }}>
-                    Last synced: {formatTimeOnly(status.lastSyncedAt ?? metrics.lastSyncedAt ?? "")}
-                  </p>
-                )}
               </div>
             ) : !syncing ? (
               <div className="flex items-center gap-3 py-2">
@@ -659,13 +932,18 @@ export default function DashboardClient({ initialReflections, streak }: Props) {
         )}
       </section>
 
-      {/* ── Today's Intelligence Card ── */}
+      {/* ── Morning Coach Card ── */}
       <section className="fade-up-2">
+        <MorningCoachCard />
+      </section>
+
+      {/* ── Today's Intelligence Card ── */}
+      <section className="fade-up-3">
         <IntelligenceCard record={intelligence} generating={intelligenceGenerating} />
       </section>
 
       {/* ── Voice Recorder ── */}
-      <section className="fade-up-3">
+      <section className="fade-up-4">
         <div className="rounded-3xl overflow-hidden"
           style={{ background: "var(--ll-surface-container-lowest)", border: "1px solid var(--ll-outline-variant)", boxShadow: "0 2px 4px rgba(0,0,0,0.04), 0 12px 32px rgba(83,99,70,0.08)" }}>
 
@@ -770,6 +1048,7 @@ export default function DashboardClient({ initialReflections, streak }: Props) {
       <section className="fade-up-4">
         <OuraSection today={today} />
       </section>
+
 
       {/* ── Earlier today timeline ── */}
       {olderReflections.length > 0 && (

@@ -6,19 +6,60 @@ import { usePathname } from "next/navigation";
 const navItems = [
   {
     href: "/dashboard",
-    label: "Dashboard",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+    label: "Today",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <rect x="3" y="4" width="18" height="18" rx="3" strokeLinecap="round" strokeLinejoin="round" />
+        <path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" />
       </svg>
     ),
   },
   {
-    href: "/reflections",
-    label: "Daily Reflection",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+    href: "/ask-lifelens",
+    label: "Insights",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.9V17h8v-2.1A7 7 0 0012 2z" />
+      </svg>
+    ),
+  },
+  {
+    href: "/journey",
+    label: "Journey",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.5C10 4.5 6 4 3 5v14c3-1 7-.5 9 2 2-2.5 6-3 9-2V5c-3-1-7-.5-9 1.5z" />
+        <path strokeLinecap="round" d="M12 6.5v15" />
+      </svg>
+    ),
+  },
+  {
+    href: "/food-log",
+    label: "Food Log",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18M3 12h18M3 18h18" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 3v3m4-3v3m4-3v3" />
+      </svg>
+    ),
+  },
+  {
+    href: "/profile",
+    label: "Profile",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a5 5 0 100 10A5 5 0 0012 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20a8 8 0 0116 0" />
+      </svg>
+    ),
+  },
+  {
+    href: "/settings/morning-coach",
+    label: "Coach",
+    icon: (active: boolean) => (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8}>
+        <circle cx="12" cy="12" r="4" strokeLinecap="round" strokeLinejoin="round" />
+        <path strokeLinecap="round" d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
       </svg>
     ),
   },
@@ -28,19 +69,30 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 min-h-screen bg-white border-r border-slate-200 flex flex-col shrink-0">
-      <div className="px-6 py-5 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
-            <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </div>
-          <span className="text-lg font-semibold text-slate-800 tracking-tight">LifeLens</span>
+    <aside
+      className="hidden md:flex flex-col w-56 min-h-screen shrink-0 fixed left-0 top-0 z-40"
+      style={{
+        background: "var(--ll-surface-container-low)",
+        borderRight: "1px solid var(--ll-outline-variant)",
+      }}
+    >
+      {/* Logo */}
+      <div className="flex items-center gap-2.5 px-5 py-5" style={{ borderBottom: "1px solid var(--ll-outline-variant)" }}>
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+          style={{ background: "var(--ll-primary)" }}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
         </div>
+        <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 800, fontSize: 16, color: "var(--ll-on-surface)", letterSpacing: "-0.01em" }}>
+          LifeLens
+        </span>
       </div>
 
+      {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
         {navItems.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -48,23 +100,31 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150"
+              style={
                 active
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-              }`}
+                  ? {
+                      background: "var(--ll-primary)",
+                      color: "var(--ll-on-primary)",
+                    }
+                  : {
+                      color: "var(--ll-on-surface-variant)",
+                    }
+              }
             >
-              <span className={active ? "text-indigo-600" : "text-slate-400"}>
-                {item.icon}
+              {item.icon(active)}
+              <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 14, fontWeight: 600 }}>
+                {item.label}
               </span>
-              {item.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="px-4 py-4 border-t border-slate-100">
-        <p className="text-xs text-slate-400">LifeLens v0.1</p>
+      <div className="px-5 py-4" style={{ borderTop: "1px solid var(--ll-outline-variant)" }}>
+        <p style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 11, color: "var(--ll-outline)" }}>
+          LifeLens AI
+        </p>
       </div>
     </aside>
   );

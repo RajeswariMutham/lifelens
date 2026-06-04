@@ -9,6 +9,10 @@ export interface DailyIntelligenceRecord {
   sleepScore: number | null;
   readinessScore: number | null;
   activityScore: number | null;
+  whatThisMayMean: string | null;
+  personalizedSuggestions: string[] | null;
+  ouraConnections: string[] | null;
+  followUpQuestion: string | null;
   createdAt: string;
   updatedAt: string;
 }

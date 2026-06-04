@@ -13,6 +13,7 @@ import type {
   ThirtyDayReviewResponse,
   ThirtyDaySummaryResponse,
 } from "@/types/review";
+import type { MorningCoachMessage, MorningCoachSettings, SaveMorningCoachSettingsPayload } from "@/types/morningCoach";
 
 // Server components need an absolute URL; browser requests use the Next.js rewrite proxy
 const BASE_URL =
@@ -190,6 +191,92 @@ export async function sync30DaysOura(): Promise<Oura30DaySyncResponse> {
   return handleResponse<Oura30DaySyncResponse>(res);
 }
 
+export interface FoodItem {
+  name: string;
+  quantity: string | null;
+  estimatedCalories: number | null;
+}
+
+export interface FoodLogEntry {
+  id: string;
+  reflectionDate: string;
+  mealTime: string | null;
+  mealType: string | null;
+  foodItems: FoodItem[];
+  totalCalories: number | null;
+  carbLevel: string | null;
+  proteinLevel: string | null;
+  sugarLevel: string | null;
+  fatLevel: string | null;
+  fiberLevel: string | null;
+  healthNotes: string | null;
+  missingNutrition: string[];
+  nextMealRecommendation: string | null;
+  createdAt: string;
+}
+
+export async function getFoodLogsToday(): Promise<FoodLogEntry[]> {
+  const res = await fetch(`${BASE_URL}/food/logs/today`, { cache: "no-store" });
+  return handleResponse<FoodLogEntry[]>(res);
+}
+
+export interface SaveFoodLogPayload {
+  reflectionDate: string;
+  mealTime?: string | null;
+  mealType?: string | null;
+  foodItems?: FoodItem[];
+  totalCalories?: number | null;
+  carbLevel?: string | null;
+  proteinLevel?: string | null;
+  sugarLevel?: string | null;
+  healthNotes?: string | null;
+  nextMealRecommendation?: string | null;
+}
+
+export async function createFoodLog(data: SaveFoodLogPayload): Promise<FoodLogEntry> {
+  const res = await fetch(`${BASE_URL}/food/logs`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return handleResponse<FoodLogEntry>(res);
+}
+
+export async function updateFoodLog(id: string, data: SaveFoodLogPayload): Promise<FoodLogEntry> {
+  const res = await fetch(`${BASE_URL}/food/logs/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return handleResponse<FoodLogEntry>(res);
+}
+
+export async function deleteFoodLog(id: string): Promise<void> {
+  const res = await fetch(`${BASE_URL}/food/logs/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(body?.message ?? `HTTP ${res.status}`);
+  }
+}
+
+export async function analyzeFoodLogRow(id: string): Promise<FoodLogEntry> {
+  const res = await fetch(`${BASE_URL}/food/logs/${id}/analyze`, { method: "POST" });
+  return handleResponse<FoodLogEntry>(res);
+}
+
+export interface UserProfileResponse {
+  personalityTraits: string[];
+  habitPatterns: string[];
+  energyPatterns: string[];
+  stressPatterns: string[];
+  growthInsights: string[];
+}
+
+export async function getUserProfile(): Promise<UserProfileResponse> {
+  const res = await fetch(`${BASE_URL}/profile`, { cache: "no-store" });
+  return handleResponse<UserProfileResponse>(res);
+}
+
 export async function getThirtyDayReview(): Promise<ThirtyDayReviewResponse> {
   const res = await fetch(`${BASE_URL}/lifelens/review/30-days`, { cache: "no-store" });
   return handleResponse<ThirtyDayReviewResponse>(res);
@@ -207,4 +294,32 @@ export async function askLifeLens(question: string, days = 30): Promise<AskLifeL
     body: JSON.stringify({ question, days }),
   });
   return handleResponse<AskLifeLensResponse>(res);
+}
+
+// ── Morning Coach ──────────────────────────────────────────────────────────
+
+export async function getMorningCoachToday(): Promise<MorningCoachMessage | null> {
+  const res = await fetch(`${BASE_URL}/morning-coach/today`, { cache: "no-store" });
+  return handleResponse<MorningCoachMessage | null>(res);
+}
+
+export async function generateMorningCoach(): Promise<MorningCoachMessage> {
+  const res = await fetch(`${BASE_URL}/morning-coach/generate`, { method: "POST" });
+  return handleResponse<MorningCoachMessage>(res);
+}
+
+export async function getMorningCoachSettings(): Promise<MorningCoachSettings> {
+  const res = await fetch(`${BASE_URL}/morning-coach/settings`, { cache: "no-store" });
+  return handleResponse<MorningCoachSettings>(res);
+}
+
+export async function saveMorningCoachSettings(
+  payload: SaveMorningCoachSettingsPayload
+): Promise<MorningCoachSettings> {
+  const res = await fetch(`${BASE_URL}/morning-coach/settings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<MorningCoachSettings>(res);
 }

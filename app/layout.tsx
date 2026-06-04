@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Sidebar from "@/components/Sidebar";
 
 export const metadata: Metadata = {
   title: "LifeLens",
@@ -22,12 +23,15 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body
-        className="min-h-full flex flex-col"
+        className="min-h-full"
         style={{ background: "var(--ll-background)", color: "var(--ll-on-surface)" }}
       >
-        <TopBar />
-        <main className="flex-1 flex flex-col pb-32">{children}</main>
-        <BottomNav />
+        <Sidebar />
+        <div className="flex flex-col min-h-screen md:pl-56">
+          <TopBar />
+          <main className="flex-1 flex flex-col pb-32 md:pb-8">{children}</main>
+          <BottomNav />
+        </div>
       </body>
     </html>
   );
