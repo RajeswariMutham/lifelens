@@ -15,9 +15,11 @@ import type {
 } from "@/types/review";
 import type { MorningCoachMessage, MorningCoachSettings, SaveMorningCoachSettingsPayload } from "@/types/morningCoach";
 
-// Server components need an absolute URL; browser requests use the Next.js rewrite proxy
+// Server components need an absolute URL; browser requests use the Next.js rewrite proxy.
+// Set NEXT_PUBLIC_API_BASE_URL to override (e.g. for mobile/PWA pointing at a deployed backend).
 const BASE_URL =
-  typeof window === "undefined" ? "http://localhost:8080/api" : "/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  (typeof window === "undefined" ? "http://localhost:8080/api" : "/api");
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {

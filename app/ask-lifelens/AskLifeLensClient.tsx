@@ -52,11 +52,10 @@ function MetricCard({
 }) {
   return (
     <div
-      className="flex flex-col rounded-2xl p-4 flex-1"
+      className="flex flex-col rounded-2xl p-4"
       style={{
         background: "var(--ll-surface-container-low)",
         border: "1px solid var(--ll-outline-variant)",
-        minWidth: 120,
       }}
     >
       <span
@@ -369,8 +368,8 @@ export default function AskLifeLensClient({ initialReview }: Props) {
 
             {avgs ? (
               <div className="space-y-3 pb-3">
-                {/* Scores row */}
-                <div className="flex gap-3 overflow-x-auto pb-1">
+                {/* Scores — 2 cols on mobile, 3 on sm+ */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <MetricCard
                     label="Avg Sleep Score"
                     value={round1(avgs.sleepScore)}
@@ -380,14 +379,14 @@ export default function AskLifeLensClient({ initialReview }: Props) {
                     subtext={avgs.daysWithSleepData ? `${avgs.daysWithSleepData} days` : undefined}
                   />
                   <MetricCard
-                    label="Avg Readiness Score"
+                    label="Avg Readiness"
                     value={round1(avgs.readinessScore)}
                     color={scoreColor(avgs.readinessScore)}
                     showBar
                     barPct={avgs.readinessScore ?? 0}
                   />
                   <MetricCard
-                    label="Avg Activity Score"
+                    label="Avg Activity"
                     value={round1(avgs.activityScore)}
                     color={scoreColor(avgs.activityScore)}
                     showBar
@@ -396,16 +395,16 @@ export default function AskLifeLensClient({ initialReview }: Props) {
                   />
                 </div>
 
-                {/* Stress & Recovery row */}
-                <div className="flex gap-3">
+                {/* Stress & Recovery — 2 cols always */}
+                <div className="grid grid-cols-2 gap-3">
                   <MetricCard
-                    label="Avg Stress Minutes"
+                    label="Avg Stress"
                     value={minutesToLabel(avgs.stressMinutes)}
                     color="var(--ll-tertiary)"
                     subtext={avgs.daysWithStressData ? `${avgs.daysWithStressData} days` : undefined}
                   />
                   <MetricCard
-                    label="Avg Recovery Minutes"
+                    label="Avg Recovery"
                     value={minutesToLabel(avgs.recoveryMinutes)}
                     color="var(--ll-primary)"
                   />
@@ -433,7 +432,7 @@ export default function AskLifeLensClient({ initialReview }: Props) {
       <section className="fade-up-3">
         <SectionCard>
           <div className="px-6 pt-5 pb-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-start justify-between gap-3 mb-4 flex-wrap">
               <div className="flex items-center gap-2">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                   <path
@@ -458,7 +457,7 @@ export default function AskLifeLensClient({ initialReview }: Props) {
                 type="button"
                 disabled={summaryLoading}
                 onClick={handleGenerateSummary}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-40"
+                className="touch-target flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-40 shrink-0"
                 style={{
                   background: "var(--ll-primary)",
                   color: "var(--ll-on-primary)",
@@ -480,7 +479,8 @@ export default function AskLifeLensClient({ initialReview }: Props) {
                         strokeLinecap="round"
                       />
                     </svg>
-                    Generate 30-Day Summary
+                    <span className="hidden sm:inline">Generate 30-Day Summary</span>
+                    <span className="sm:hidden">Generate</span>
                   </>
                 )}
               </button>
@@ -658,6 +658,7 @@ export default function AskLifeLensClient({ initialReview }: Props) {
 
               <div className="flex items-center justify-between">
                 <p
+                  className="hidden sm:block"
                   style={{
                     fontFamily: "Plus Jakarta Sans, sans-serif",
                     fontSize: 11,
@@ -670,7 +671,7 @@ export default function AskLifeLensClient({ initialReview }: Props) {
                   type="button"
                   disabled={askLoading || !question.trim()}
                   onClick={handleAsk}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-40"
+                  className="touch-target flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-40 w-full sm:w-auto justify-center"
                   style={{
                     background: "var(--ll-primary)",
                     color: "var(--ll-on-primary)",

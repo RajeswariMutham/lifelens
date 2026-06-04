@@ -243,7 +243,7 @@ export default function ReflectionForm({ onCreated }: ReflectionFormProps) {
       )}
 
       {/* ── Form card ── */}
-      <div className="glass-card atmospheric-shadow rounded-2xl p-6 space-y-6"
+      <div className="glass-card atmospheric-shadow rounded-2xl p-4 sm:p-6 space-y-6"
         style={{ borderRadius: "24px" }}>
 
         {/* Date */}
@@ -280,7 +280,7 @@ export default function ReflectionForm({ onCreated }: ReflectionFormProps) {
           </div>
           <textarea
             id="journalText"
-            rows={6}
+            rows={5}
             placeholder="How was your day? Speak your mind or type here."
             value={form.journalText}
             onChange={(e) => setForm((f) => ({ ...f, journalText: e.target.value }))}
@@ -322,11 +322,11 @@ export default function ReflectionForm({ onCreated }: ReflectionFormProps) {
         </div>
 
         {/* Save button */}
-        <div className="pt-1 flex items-center gap-4">
+        <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <button
             type="submit"
             disabled={saving || analyzing}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm
+            className="touch-target inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm
                        transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ background: "var(--ll-primary)", color: "var(--ll-on-primary)",
               fontFamily: "Plus Jakarta Sans, sans-serif", letterSpacing: "0.04em" }}

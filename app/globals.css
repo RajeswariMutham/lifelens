@@ -79,3 +79,35 @@ body {
 .fade-up-2 { animation: fade-up 0.55s ease 0.10s forwards; opacity: 0; }
 .fade-up-3 { animation: fade-up 0.55s ease 0.20s forwards; opacity: 0; }
 .fade-up-4 { animation: fade-up 0.55s ease 0.32s forwards; opacity: 0; }
+
+/* ── iPhone / safe-area support ──────────────────────────────────────────────── */
+
+/*
+ * Bottom-nav height (~72px) + safe-area inset for home indicator on notched iPhones.
+ * Used by <main> on mobile; desktop overrides to simple 2rem via md:pb-8.
+ */
+.ll-main-padding {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .ll-main-padding {
+    padding-bottom: 2rem;
+  }
+}
+
+/* Touch-target helper — minimum 44 × 44 px as per Apple HIG */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Horizontal scroll row that shows a subtle fade-right cue on mobile */
+.scroll-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar { display: none; }

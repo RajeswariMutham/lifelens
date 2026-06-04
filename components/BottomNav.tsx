@@ -67,13 +67,14 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pt-3 pb-8"
+      className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pt-3"
       style={{
         background: "rgba(245,243,238,0.92)",
         backdropFilter: "blur(20px)",
         borderTop: "1px solid var(--ll-outline-variant)",
         borderTopLeftRadius: "20px",
         borderTopRightRadius: "20px",
+        paddingBottom: "max(1.25rem, env(safe-area-inset-bottom, 1.25rem))",
       }}
     >
       {items.map((item) => {

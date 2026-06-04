@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
@@ -7,6 +7,18 @@ import Sidebar from "@/components/Sidebar";
 export const metadata: Metadata = {
   title: "LifeLens",
   description: "Personal AI-powered life reflection and journaling",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "LifeLens",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fbf9f4",
 };
 
 export default function RootLayout({
@@ -29,7 +41,7 @@ export default function RootLayout({
         <Sidebar />
         <div className="flex flex-col min-h-screen md:pl-56">
           <TopBar />
-          <main className="flex-1 flex flex-col pb-32 md:pb-8">{children}</main>
+          <main className="flex-1 flex flex-col ll-main-padding">{children}</main>
           <BottomNav />
         </div>
       </body>
