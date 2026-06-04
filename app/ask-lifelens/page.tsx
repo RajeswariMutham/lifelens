@@ -12,7 +12,7 @@ export default async function AskLifeLensPage() {
 
   return (
     <div
-      className="flex-1 w-full max-w-2xl mx-auto px-5 py-8"
+      className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-5 py-6 sm:py-8"
       style={{ background: "var(--ll-background)" }}
     >
       <AskLifeLensClient initialReview={reviewData} />
