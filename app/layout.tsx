@@ -3,6 +3,7 @@ import "./globals.css";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import Sidebar from "@/components/Sidebar";
+import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 
 export const metadata: Metadata = {
   title: "LifeLens",
@@ -64,6 +65,7 @@ export default function RootLayout({
         className="min-h-full"
         style={{ background: "var(--ll-background)", color: "var(--ll-on-surface)" }}
       >
+        <ServiceWorkerRegistrar />
         <Sidebar />
         <div className="flex flex-col min-h-screen md:pl-56">
           <TopBar />
