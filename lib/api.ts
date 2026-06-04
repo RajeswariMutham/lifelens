@@ -172,6 +172,24 @@ export async function getIntelligence(date: string): Promise<DailyIntelligenceRe
 
 // ── LifeLens 30-Day Review ─────────────────────────────────────────────────
 
+export interface Oura30DaySyncResponse {
+  startDate: string;
+  endDate: string;
+  sleepFetched: number;
+  sleepSaved: number;
+  readinessFetched: number;
+  readinessSaved: number;
+  activityFetched: number;
+  activitySaved: number;
+  stressFetched: number;
+  stressSaved: number;
+}
+
+export async function sync30DaysOura(): Promise<Oura30DaySyncResponse> {
+  const res = await fetch(`${BASE_URL}/oura/sync-30-days`, { method: "POST" });
+  return handleResponse<Oura30DaySyncResponse>(res);
+}
+
 export async function getThirtyDayReview(): Promise<ThirtyDayReviewResponse> {
   const res = await fetch(`${BASE_URL}/lifelens/review/30-days`, { cache: "no-store" });
   return handleResponse<ThirtyDayReviewResponse>(res);

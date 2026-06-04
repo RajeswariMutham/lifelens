@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { generate30DaySummary, askLifeLens } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { generate30DaySummary, askLifeLens, sync30DaysOura } from "@/lib/api";
+import type { Oura30DaySyncResponse } from "@/lib/api";
 import type {
   ThirtyDayReviewResponse,
   ThirtyDaySummaryResponse,
@@ -190,6 +192,12 @@ interface Props {
 }
 
 export default function AskLifeLensClient({ initialReview }: Props) {
+  const router = useRouter();
+
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [syncResult, setSyncResult] = useState<Oura30DaySyncResponse | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
   const [summary, setSummary] = useState<ThirtyDaySummaryResponse | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -200,6 +208,21 @@ export default function AskLifeLensClient({ initialReview }: Props) {
   const [answer, setAnswer] = useState<AskLifeLensResponse | null>(null);
 
   const avgs = initialReview?.averages ?? null;
+
+  async function handleSync30Days() {
+    setSyncLoading(true);
+    setSyncError(null);
+    setSyncResult(null);
+    try {
+      const result = await sync30DaysOura();
+      setSyncResult(result);
+      router.refresh();
+    } catch (err) {
+      setSyncError(err instanceof Error ? err.message : "Sync failed");
+    } finally {
+      setSyncLoading(false);
+    }
+  }
 
   async function handleGenerateSummary() {
     setSummaryLoading(true);
@@ -281,26 +304,67 @@ export default function AskLifeLensClient({ initialReview }: Props) {
       <section className="fade-up-2">
         <SectionCard>
           <div className="px-6 pt-5 pb-2">
-            <div className="flex items-center gap-2 mb-4">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M3 12h3l3-8 4 16 3-10 2 4h3"
-                  stroke="var(--ll-primary)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <h2
-                style={{
-                  fontFamily: "Manrope, sans-serif",
-                  fontWeight: 800,
-                  fontSize: 18,
-                  color: "var(--ll-on-surface)",
-                }}
-              >
-                30-Day Averages
-              </h2>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M3 12h3l3-8 4 16 3-10 2 4h3"
+                    stroke="var(--ll-primary)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <h2
+                  style={{
+                    fontFamily: "Manrope, sans-serif",
+                    fontWeight: 800,
+                    fontSize: 18,
+                    color: "var(--ll-on-surface)",
+                  }}
+                >
+                  30-Day Averages
+                </h2>
+              </div>
+
+              <div className="flex flex-col items-end gap-1">
+                <button
+                  type="button"
+                  disabled={syncLoading}
+                  onClick={handleSync30Days}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-opacity hover:opacity-80 disabled:opacity-40"
+                  style={{
+                    background: syncResult ? "rgba(83,99,70,0.12)" : "var(--ll-primary)",
+                    color: syncResult ? "var(--ll-primary)" : "var(--ll-on-primary)",
+                    fontFamily: "Plus Jakarta Sans, sans-serif",
+                  }}
+                >
+                  {syncLoading ? (
+                    <><Spinner />Syncing…</>
+                  ) : syncResult ? (
+                    <>✓ Synced</>
+                  ) : (
+                    <>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 12a8 8 0 018-8v2a6 6 0 100 12v2a8 8 0 01-8-8z" fill="currentColor" opacity="0.3"/>
+                        <path d="M20 12a8 8 0 01-8 8v-2a6 6 0 000-12V4a8 8 0 018 8z" fill="currentColor"/>
+                        <path d="M14 8l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                      </svg>
+                      Sync 30 Days
+                    </>
+                  )}
+                </button>
+                {syncResult && (
+                  <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 10, color: "var(--ll-outline)" }}>
+                    sleep {syncResult.sleepSaved} · readiness {syncResult.readinessSaved} · activity {syncResult.activitySaved} · stress {syncResult.stressSaved}
+                  </span>
+                )}
+                {syncError && (
+                  <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 10, color: "var(--ll-error)" }}>
+                    {syncError}
+                  </span>
+                )}
+              </div>
             </div>
 
             {avgs ? (
