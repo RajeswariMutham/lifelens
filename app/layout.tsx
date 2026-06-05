@@ -51,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full overflow-hidden antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -62,12 +62,12 @@ export default function RootLayout({
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
       </head>
       <body
-        className="min-h-full"
+        className="h-full overflow-hidden"
         style={{ background: "var(--ll-background)", color: "var(--ll-on-surface)" }}
       >
         <ServiceWorkerRegistrar />
         <Sidebar />
-        <div className="flex flex-col min-h-screen md:pl-56">
+        <div className="flex flex-col h-full md:pl-56 overflow-y-auto overscroll-y-none">
           <TopBar />
           <main className="flex-1 flex flex-col ll-main-padding">{children}</main>
           <BottomNav />

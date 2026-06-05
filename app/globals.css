@@ -46,25 +46,14 @@ label {
 /* ── Document-level scroll control ──────────────────────────────────────────── */
 
 html {
-  /* Block horizontal overflow at root — prevents any child from causing scroll */
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 body {
   background: var(--ll-background);
   color: var(--ll-on-surface);
   font-family: "Plus Jakarta Sans", Arial, Helvetica, sans-serif;
-
-  /* Prevent horizontal bounce on iOS */
-  overflow-x: hidden;
-
-  /*
-   * Disable overscroll bounce on the body.
-   * This stops the page from rubber-banding when pulled past the top/bottom
-   * in standalone PWA mode. Individual scrollable containers keep their own
-   * overscroll behavior (default = auto).
-   */
-  overscroll-behavior-y: none;
+  overflow: hidden;
 }
 
 /* ── iOS input zoom prevention ───────────────────────────────────────────────── */
