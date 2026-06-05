@@ -16,8 +16,9 @@ import type {
 import type { MorningCoachMessage, MorningCoachSettings, SaveMorningCoachSettingsPayload } from "@/types/morningCoach";
 import type { OuraDebugInfo } from "@/types/ouraDebug";
 
-// Server components need an absolute URL; browser requests use the Next.js rewrite proxy.
-// Set NEXT_PUBLIC_API_BASE_URL to override (e.g. for mobile/PWA pointing at a deployed backend).
+// NEXT_PUBLIC_API_BASE_URL overrides both SSR and browser (set in .env.local for iPhone/PWA).
+// Without it: SSR falls back to http://localhost:8080/api, browser uses /api (Next.js proxy).
+// For iPhone on local Wi-Fi: NEXT_PUBLIC_API_BASE_URL=http://192.168.x.x:8080/api
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ??
   (typeof window === "undefined" ? "http://localhost:8080/api" : "/api");
